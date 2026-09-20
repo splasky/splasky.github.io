@@ -177,6 +177,10 @@ test('output validation rejects Vercel resources and broken links but permits li
     await writeFile(path.join(f.output, 'assets/disqus.js'), '');
     await writeFile(file, '<script src="/assets/disqus.js"></script>');
     await validateSite(f.output);
+    await writeFile(file, '<script src="https://collect.hychang.online/script.js" data-website-id="wrong"></script>');
+    await assert.rejects(validateSite(f.output), /Invalid tracking script/);
+    await writeFile(file, '<script defer src="https://collect.hychang.online/script.js" data-website-id="bcb4e176-02b9-4b8b-9363-c1c7259e13e8"></script>\n<script defer src="https://collect.hychang.online/recorder.js" data-website-id="bcb4e176-02b9-4b8b-9363-c1c7259e13e8"></script>');
+    await validateSite(f.output);
   } finally { await f.cleanup(); }
 });
 

@@ -5,5 +5,10 @@
   "contentRepository": "splasky/tinymind-blog",
   "contentBranch": "main",
   "disqusShortname": "splasky",
-  "legacyOrigins": ["https://tinymind.me", "https://tinymind-alpha.vercel.app"]
+  "legacyOrigins": ["https://tinymind.me", "https://tinymind-alpha.vercel.app"],
+  "tracking": {
+    "enabled": true,
+    "endpoint": "https://collect.hychang.online",
+    "websiteId": "bcb4e176-02b9-4b8b-9363-c1c7259e13e8"
+  }
 }

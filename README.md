@@ -14,11 +14,16 @@ This project turns a TinyMind content repository into a static, domain-stable pu
      "contentRepository": "YOUR-ACCOUNT/tinymind-blog",
      "contentBranch": "main",
      "disqusShortname": "YOUR-DISQUS-SHORTNAME",
-     "legacyOrigins": ["https://tinymind.me"]
+     "legacyOrigins": ["https://tinymind.me"],
+     "tracking": {
+       "enabled": true,
+       "endpoint": "https://collect.example.com",
+       "websiteId": "YOUR-WEBSITE-ID"
+     }
    }
    ```
 
-   `siteOrigin` is the final public origin, without a path or trailing slash. `username` controls the `/USERNAME/blog/`, `/USERNAME/thoughts/` and `/USERNAME/about/` paths and must match the TinyMind public username. `contentRepository` is the repository created by TinyMind and must contain `content/blog/*.md`, `content/about.md`, and optionally `content/thoughts.json`. Set `disqusShortname` to an empty string to disable comments. Add any old TinyMind/Vercel origins whose internal links should be rewritten to the local reader.
+   `siteOrigin` is the final public origin, without a path or trailing slash. `username` controls the `/USERNAME/blog/`, `/USERNAME/thoughts/` and `/USERNAME/about/` paths and must match the TinyMind public username. `contentRepository` is the repository created by TinyMind and must contain `content/blog/*.md`, `content/about.md`, and optionally `content/thoughts.json`. Set `disqusShortname` to an empty string to disable comments. Add any old TinyMind/Vercel origins whose internal links should be rewritten to the local reader. The optional `tracking` block loads `script.js` and `recorder.js` from the configured HTTPS endpoint on every generated page. Set `tracking.enabled` to `false` to disable both scripts; `websiteId` is the public tracking site identifier, not a secret.
 
 2. In the content repository, install [`automation/notify-blog.yml`](automation/notify-blog.yml) as `.github/workflows/notify-blog.yml`. Change its `SITE_REPOSITORY` value to `YOUR-ACCOUNT/YOUR-FORK-NAME`.
 
@@ -54,6 +59,10 @@ The build output is `dist/`; it includes the homepage, `/USERNAME/blog/`, articl
 ## Disqus
 
 Article comments use the configured forum and the identifier `public-${username}-${articleID}`. This matches TinyMind's public article identifier, so changing the visible reader domain does not create a new thread. Disqus is loaded by the reader browser; if JavaScript or Disqus is blocked, the article remains readable and a retry button is shown. Thoughts intentionally do not have comments.
+
+## Tracking
+
+When `tracking.enabled` is `true`, every generated page loads the configured tracking and session-recorder scripts with `defer`. The build validator allows only the two script URLs derived from `tracking.endpoint`; keep the endpoint as an HTTPS origin without a path. The `websiteId` identifies the site in the tracking service and is safe to publish in the generated HTML. Set `tracking.enabled` to `false` when tracking should not be included.
 
 ## Troubleshooting
 

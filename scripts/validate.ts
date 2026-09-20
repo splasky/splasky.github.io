@@ -1,7 +1,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'parse5';
-import { isVercel, parseVideoUrl, site } from './content.ts';
+import { isVercel, parseVideoUrl, site, tracking, trackingScriptUrls } from './content.ts';
 
 export async function validateSite(output: string): Promise<void> {
   const files: string[] = [];
@@ -19,8 +19,15 @@ export async function validateSite(output: string): Promise<void> {
     function visit(node: any) {
       if (node.tagName === 'iframe') throw new Error(`Unexpected active content in ${file}`);
       if (node.tagName === 'script') {
-        const src = node.attrs?.find((attr: any) => attr.name === 'src')?.value;
-        if (src !== '/assets/disqus.js' && src !== '/assets/video-embed.js') throw new Error(`Unexpected script in ${file}`);
+        const attrs = Object.fromEntries((node.attrs ?? []).map((attr: any) => [attr.name, attr.value]));
+        const src = attrs.src;
+        if (src !== '/assets/disqus.js' && src !== '/assets/video-embed.js' && !trackingScriptUrls.has(src)) {
+          throw new Error(`Unexpected script in ${file}`);
+        }
+        if (trackingScriptUrls.has(src)
+          && (attrs.defer === undefined || attrs['data-website-id'] !== tracking.websiteId)) {
+          throw new Error(`Invalid tracking script in ${file}`);
+        }
       }
       if (node.tagName === 'div' && node.attrs?.some((attr: any) => attr.name === 'data-video-kind')) {
         const attrs = Object.fromEntries(node.attrs.map((a: any) => [a.name, a.value]));

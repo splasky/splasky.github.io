@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { aboutPath, assetResolver, blogPath, postPath, readAbout, readPosts, readThoughts, renderPost, site, siteName, username, repo, contentBranch, disqusShortname, thoughtAnchor, thoughtPath, thoughtsPath, type Post } from './content.ts';
+import { aboutPath, assetResolver, blogPath, postPath, readAbout, readPosts, readThoughts, renderPost, site, siteName, username, repo, contentBranch, disqusShortname, tracking, thoughtAnchor, thoughtPath, thoughtsPath, type Post } from './content.ts';
 import { validateSite } from './validate.ts';
 import { buildFeed } from './feed.ts';
 
@@ -47,6 +47,7 @@ function Layout({ title, description, canonical, post, children, noindex = false
     <link rel="alternate" type="application/rss+xml" title="splasky — Blog" href="/feed.xml" />
     <link rel="stylesheet" href="/assets/site.css" /><link rel="stylesheet" href="/assets/highlight.css" />
     <link rel="stylesheet" href="/assets/katex.min.css" />
+    {tracking.enabled && <><script defer src={`${tracking.endpoint}/script.js`} data-website-id={tracking.websiteId} /><script defer src={`${tracking.endpoint}/recorder.js`} data-website-id={tracking.websiteId} /></>}
     {videoEmbeds && <script src="/assets/video-embed.js" defer />}
   </head><body>
     <a className="skip-link" href="#main">跳至內容</a>

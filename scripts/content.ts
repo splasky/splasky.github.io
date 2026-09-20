@@ -27,6 +27,20 @@ export const repo = config.contentRepository;
 export const contentBranch = config.contentBranch || 'main';
 export const disqusShortname = config.disqusShortname || '';
 export const legacyOrigins = config.legacyOrigins || [];
+export const tracking = {
+  enabled: config.tracking?.enabled ?? false,
+  endpoint: config.tracking?.endpoint?.replace(/\/$/, '') ?? '',
+  websiteId: config.tracking?.websiteId ?? '',
+};
+if (tracking.enabled && !/^https:\/\/[^/]+$/.test(tracking.endpoint)) {
+  throw new Error('tracking.endpoint must be an HTTPS origin without a path');
+}
+if (tracking.enabled && !/^[0-9a-f-]{36}$/i.test(tracking.websiteId)) {
+  throw new Error('tracking.websiteId must be a UUID');
+}
+export const trackingScriptUrls = tracking.enabled
+  ? new Set([`${tracking.endpoint}/script.js`, `${tracking.endpoint}/recorder.js`])
+  : new Set<string>();
 export const blogPath = `/${username}/blog/`;
 export const thoughtsPath = `/${username}/thoughts/`;
 export const aboutPath = `/${username}/about/`;
